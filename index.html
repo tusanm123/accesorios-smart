@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Accesorios Smart</title>
+<style>
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+  }
+  body {
+    font-family: Arial, sans-serif;
+    background: #0f111a;
+    color: #e0e0e0;
+  }
+  header {
+    background: #121821;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #00b0ff;
+  }
+  nav {
+    position: relative;
+  }
+  ul {
+    list-style: none;
+    display: flex;
+    gap: 25px;
+  }
+  ul li a {
+    color: #e0e0e0;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  ul li a:hover, ul li a.active {
+    color: #00b0ff;
+  }
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    cursor: pointer;
+  }
+  .hamburger span {
+    width: 25px;
+    height: 3px;
+    background: #00b0ff;
+    margin-bottom: 5px;
+    border-radius: 2px;
+  }
+  main {
+    max-width: 960px;
+    margin: 20px auto;
+    padding: 0 10px;
+  }
+  h1 {
+    text-align: center;
+    color: #00b0ff;
+    margin-bottom: 20px;
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 20px;
+  }
+  .product-card {
+    background: #1a1f2e;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 0 10px #00b0ff44;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+  .product-card:hover {
+    transform: scale(1.05);
+  }
+  .product-card img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    display: block;
+  }
+  .product-info {
+    padding: 12px;
+    text-align: center;
+  }
+  .product-info h3 {
+    color: #00b0ff;
+    margin-bottom: 8px;
+  }
+  .product-info p {
+    color: #ccc;
+    font-size: 0.9rem;
+  }
+  /* Modal */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1500;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+  }
+  .modal.active {
+    display: flex;
+  }
+  .modal-content {
+    position: relative;
+    max-width: 90%;
+    max-height: 90%;
+    background: #121821;
+    border-radius: 8px;
+    box-shadow: 0 0 20px #00b0ffaa;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+  }
+  .modal-image {
+    max-width: 100%;
+    max-height: 70vh;
+    border-radius: 8px;
+  }
+  .modal-controls {
+    margin-top: 10px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+  button {
+    background: #00b0ff;
+    border: none;
+    padding: 8px 20px;
+    color: white;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.3s ease;
+  }
+  button:hover {
+    background: #0088cc;
+  }
+  .btn-close {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    font-size: 28px;
+    background: transparent;
+    border: none;
+    color: #00b0ff;
+    cursor: pointer;
+  }
+  .btn-close:hover {
+    color: #0088cc;
+  }
+  /* WhatsApp button */
+  .whatsapp-btn {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background: #25d366;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 8px #25d366aa;
+    cursor: pointer;
+    z-index: 1000;
+    transition: background 0.3s;
+  }
+  .whatsapp-btn:hover {
+    background: #128c45;
+  }
+  .whatsapp-btn svg {
+    width: 32px;
+    height: 32px;
+    fill: white;
+  }
+  /* Responsive menu */
+  @media (max-width: 768px) {
+    ul {
+      position: fixed;
+      top: 60px;
+      right: 0;
+      background: #121821;
+      height: calc(100vh - 60px);
+      width: 200px;
+      flex-direction: column;
+      gap: 20px;
+      padding-top: 30px;
+      transform: translateX(100%);
+      transition: transform 0.3s ease-in-out;
+      box-shadow: -4px 0 10px #0008;
+    }
+    ul.show {
+      transform: translateX(0);
+    }
+    .hamburger {
+      display: flex;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Accesorios Smart</div>
+  <nav>
+    <div class="hamburger" id="hamburger" aria-label="Menú">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <ul id="nav-menu">
+      <li><a href="#inicio" class="active">Inicio</a></li>
+      <li><a href="#galeria">Galería</a></li>
+      <li><a href="#" id="contact-link">Contacto</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section id="inicio" tabindex="0">
+    <h1>Bienvenido a Accesorios Smart</h1>
+    <p style="text-align:center; max-width:600px; margin:auto;">
+      Encuentra los mejores accesorios para tu celular: audífonos, cables, cargadores, batería portátil y más tecnología de última generación.
+    </p>
+  </section>
+
+  <section id="galeria" tabindex="0" style="margin-top: 50px;">
+    <h1>Galería de Productos</h1>
+    <div class="gallery">
+      <!-- Audífonos -->
+      <div class="product-card" data-product="audifonos" tabindex="0" role="button" aria-pressed="false" aria-label="Abrir galería de Audífonos">
+        <img src="https://i.postimg.cc/K4N23YSP/audifonos.jpg" alt="Audífonos" />
+        <div class="product-info">
+          <h3>Audífonos Bluetooth</h3>
+          <p>Sonido claro y cómodo para tu día a día.</p>
+        </div>
+      </div>
+
+      <!-- Batería -->
+      <div class="product-card" data-product="bateria" tabindex="0" role="button" aria-pressed="false" aria-label="Abrir galería de Baterías portátiles">
+        <img src="https://i.postimg.cc/PN2TW7yb/bateria.jpg" alt="Batería portátil" />
+        <div class="product-info">
+          <h3>Batería Portátil</h3>
+          <p>Carga extra para tus dispositivos en movimiento.</p>
+        </div>
+      </div>
+
+      <!-- Cables -->
+      <div class="product-card" data-product="cables" tabindex="0" role="button" aria-pressed="false" aria-label="Abrir galería de Cables USB-C">
+        <img src="https://i.postimg.cc/qzvdsd49/cables.jpg" alt="Cables USB-C" />
+        <div class="product-info">
+          <h3>Cables USB-C</h3>
+          <p>Duraderos y rápidos para tu carga y transferencia.</p>
+        </div>
+      </div>
+
+      <!-- Cargadores -->
+      <div class="product-card" data-product="cargadores" tabindex="0" role="button" aria-pressed="false" aria-label="Abrir galería de Cargadores rápidos">
+        <img src="https://i.postimg.cc/3WK3DhXJ/cargadores.jpg" alt="Cargadores rápidos" />
+        <div class="product-info">
+          <h3>Cargadores Rápidos</h3>
+          <p>Potencia y seguridad para tu celular.</p>
+        </div>
+      </div>
+
+      <!-- Bocinas -->
+      <div class="product-card" data-product="bocinas" tabindex="0" role="button" aria-pressed="false" aria-label="Abrir galería de Bocinas inalámbricas">
+        <img src="https://i.postimg.cc/6yPKSGDy/audifonos2.jpg" alt="Bocinas inalámbricas" />
+        <div class="product-info">
+          <h3>Bocinas Inalámbricas</h3>
+          <p>Comodidad sin cables y con gran calidad de sonido.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+  <div class="modal-content">
+    <button class="btn-close" id="modal-close" aria-label="Cerrar galería">&times;</button>
+    <img src="" alt="" class="modal-image" id="modal-image" />
+    <div class="modal-controls">
+      <button id="prev-btn" aria-label="Imagen anterior">← Anterior</button>
+      <button id="next-btn" aria-label="Siguiente imagen">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp fijo -->
+<a href="https://wa.me/525615864343" target="_blank" rel="noopener" aria-label="Contacto WhatsApp" class="whatsapp-btn">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M20.52 3.48a11.86 11.86 0 00-16.8 0 11.86 11.86 0 000 16.8l-1.8 5.4 5.4-1.8a11.86 11.86 0 0016.8-16.8zM12 21a9 9 0 01-5.1-1.54l-.37-.22-3.14.83.84-3.11-.24-.38A9 9 0 1112 21zm5.1-6.45c-.25-.13-1.48-.73-1.71-.82-.23-.08-.4-.13-.57.13s-.65.82-.8.99-.3.15-.55.05a6.27 6.27 0 01-1.85-1.14 6.91 6.91 0 01-1.28-1.6c-.13-.22-.01-.34.1-.46.11-.11.25-.3.38-.45a1.36 1.36 0 00.2-.33.57.57 0 00-.05-.45c-.13-.26-.57-1.37-.78-1.88s-.41-.43-.57-.44c-.15-.01-.32-.01-.5-.01a.76.76 0 00-.55.26 2.33 2.33 0 00-.72.94 2.69 2.69 0 00-.93 2.18c0 1.22.93 2.4 1.06 2.57s1.82 2.78 4.43 3.89a9.1 9.1 0 001.85.6 2.82 2.82 0 002.3-.82 2.64 2.64 0 00.79-1.87c0-.31-.23-.47-.48-.6z"/>
+  </svg>
+</a>
+
+<script>
+  // Menú hamburguesa
+  const hamburger = document.getElementById('hamburger');
+  const navMenu = document.getElementById('nav-menu');
+
+  hamburger.addEventListener('click', () => {
+    navMenu.classList.toggle('show');
+  });
+
+  navMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navMenu.classList.remove('show');
+    });
+  });
+
+  // Navegación suave
+  const navLinks = document.querySelectorAll('nav ul li a:not(#contact-link)');
+  const sections = Array.from(navLinks).map(link => document.querySelector(link.getAttribute('href')));
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      sections.find(sec => sec.id === link.getAttribute('href').substring(1)).scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Contacto WhatsApp botón
+  const contactLink = document.getElementById('contact-link');
+  contactLink.addEventListener('click', e => {
+    e.preventDefault();
+    window.open('https://wa.me/525615864343', '_blank');
+  });
+
+  // Galería y modal
+  const imagesByProduct = {
+    audifonos: [
+      "https://i.postimg.cc/B8RLPjjZ/1722025117443-1722025107314-1722025106930.jpg",
+      "https://i.postimg.cc/qNbC0b03/LTC13-4-1-300x300.jpg",
+      "https://i.postimg.cc/34pyX3GX/WE-102-1.jpg",
+      "https://i.postimg.cc/QFHQn3Cq/SAVE-20250718-102913.jpg",
+      "https://i.postimg.cc/N942jJLM/8435585711867-1.jpg",
+      "https://i.postimg.cc/CdhfQg6f/D-NQ-NP-637093-MLA79456696872-102024-O.webp"
+    ],
+    bateria: [
+      "https://i.postimg.cc/k62yBgVs/41-Um-WQaid-GL-1.jpg",
+      "https://i.postimg.cc/hJyrDdGh/descarga-2.jpg",
+      "https://i.postimg.cc/gwksbDmf/D-NQ-967532-MLA80719296689-112024-V.webp",
+      "https://i.postimg.cc/TpMc3GTj/GAR094-RD-2.jpg",
+      "https://i.postimg.cc/D843jP4g/1139711994.jpg",
+      "https://i.postimg.cc/sMpdyfcG/61-hf-Ex-MCw-L.jpg"
+    ],
+    cables: [
+      "https://i.postimg.cc/G9Z52w9F/1-1.jpg",
+      "https://i.postimg.cc/Q9CyBjpb/61-IJMmn-EZv-L-SL1500.jpg",
+      "https://i.postimg.cc/qhFZyWwd/D-NQ-NP-704590-MLM79563949621-092024-O-lote-10pz-cable-usb-a-tipo-c-30a-marca-nebro-1m-longitud.webp",
+      "https://i.postimg.cc/N2rC4bC2/D-NQ-NP-845273-MLM79563949627-092024-O-lote-10pz-cable-usb-a-tipo-c-30a-marca-nebro-1m-longitud.webp",
+      "https://i.postimg.cc/SjXPkNQQ/wd-115f.jpg"
+    ],
+    cargadores: [
+      "https://i.postimg.cc/8jhQJ2Nt/2-cbd92ff2-374f-4c7d-8d01-1480c1effd72.jpg",
+      "https://i.postimg.cc/hJ4Bq2FM/31-bh-QHr-Aa-L.jpg",
+      "https://i.postimg.cc/0rhPJGm2/60934f444e7bc-1horanuevonuvojpg.jpg",
+      "https://i.postimg.cc/yJn7Jwhw/61kxi-BSxr-EL.jpg",
+      "https://i.postimg.cc/0bmxG6dG/61u3-RJUDhu-L.jpg",
+      "https://i.postimg.cc/MMvJnXpQ/71-HEt-Gc-N04-L-AC-SL1500.jpg"
+    ],
+    bocinas: [
+      "https://i.postimg.cc/zLRxLRCG/1-1.jpg",
+      "https://i.postimg.cc/G8wqvhKJ/36402427-1.jpg",
+      "https://i.postimg.cc/y37jrQwD/IMG-20241125-130918.jpg"
+    ]
+  };
+
+  let currentProduct = null;
+  let currentIndex = 0;
+
+  const productCards = document.querySelectorAll('.product-card');
+  const modal = document.getElementById('modal');
+  const modalImage = document.getElementById('modal-image');
+  const modalClose = document.getElementById('modal-close');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+
+  function openModal(product) {
+    currentProduct = product;
+    currentIndex = 0;
+    showImage();
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+    modalClose.focus();
+  }
+
+  function closeModal() {
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    currentProduct = null;
+  }
+
+  function showImage() {
+    if (!currentProduct) return;
+    const imgs = imagesByProduct[currentProduct];
+    modalImage.src = imgs[currentIndex];
+    modalImage.alt = `${currentProduct} imagen ${currentIndex + 1} de ${imgs.length}`;
+  }
+
+  function prevImage() {
+    if (!currentProduct) return;
+    const imgs = imagesByProduct[currentProduct];
+    currentIndex = (currentIndex - 1 + imgs.length) % imgs.length;
+    showImage();
+  }
+
+  function nextImage() {
+    if (!currentProduct) return;
+    const imgs = imagesByProduct[currentProduct];
+    currentIndex = (currentIndex + 1) % imgs.length;
+    showImage();
+  }
+
+  productCards.forEach(card => {
+    card.addEventListener('click', () => openModal(card.dataset.product));
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openModal(card.dataset.product);
+      }
+    });
+  });
+
+  modalClose.addEventListener('click', closeModal);
+  prevBtn.addEventListener('click', prevImage);
+  nextBtn.addEventListener('click', nextImage);
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal.classList.contains('active')) {
+      closeModal();
+    }
+  });
+</script>
+
+</body>
+        </html>
+  
